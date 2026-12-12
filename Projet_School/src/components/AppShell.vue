@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { GraduationCap, LayoutDashboard, Users, UserCog, BookOpen, ClipboardList, BookMarked, LogOut, Menu, X, ShieldCheck, Briefcase, School } from 'lucide-vue-next';
+import { GraduationCap, LayoutDashboard, Users, UserCog, BookOpen, ClipboardList, LogOut, Menu, X, ShieldCheck, Briefcase, School } from 'lucide-vue-next';
 import { currentUser, logout, toast } from '@/store';
 import type { Role } from '@/types';
 
@@ -10,17 +10,29 @@ const router = useRouter();
 const sidebarOpen = ref(false);
 
 interface NavItem { name: string; to: string; icon: unknown }
-const nav: NavItem[] = [
+const adminNav: NavItem[] = [
   { name: 'Tableau de bord', to: '/', icon: LayoutDashboard },
   { name: 'Étudiants', to: '/etudiants', icon: Users },
   { name: 'Formateurs', to: '/formateurs', icon: UserCog },
   { name: 'Formations', to: '/formations', icon: BookOpen },
   { name: 'Inscriptions', to: '/inscriptions', icon: ClipboardList },
+];
+const formateurNav: NavItem[] = [
+  { name: 'Tableau de bord', to: '/', icon: LayoutDashboard },
   { name: 'Mes formations', to: '/mes-formations', icon: Briefcase },
+];
+const etudiantNav: NavItem[] = [
+  { name: 'Tableau de bord', to: '/', icon: LayoutDashboard },
   { name: 'Mes cours', to: '/mes-cours', icon: School },
 ];
 
-const visibleNav = nav;
+const visibleNav = computed(() => {
+  const role = currentUser()?.role;
+  if (role === 'admin') return adminNav;
+  if (role === 'formateur') return formateurNav;
+  if (role === 'etudiant') return etudiantNav;
+  return [];
+});
 
 const roleLabels: Record<Role, string> = { admin: 'Administrateur', formateur: 'Formateur', etudiant: 'Étudiant' };
 

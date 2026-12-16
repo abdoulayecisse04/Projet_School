@@ -34,4 +34,4 @@ async function close() {
   db = null;
 }
 
-module.exports = { connect, getDb, close };
+module.exports = { connect, getDb, close, getClient: () => client };

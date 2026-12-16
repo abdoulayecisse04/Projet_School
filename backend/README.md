@@ -48,3 +48,18 @@ emails uniques, pas de double inscription, capacité respectée, `nbInscrits` ex
 
 - `npm run seed:gonfle` ajoute 10 000 étudiants pour les mesures `explain()` (section 6.5)
 - `node scripts/seed.js --dry-run` génère et vérifie les données sans toucher à la base
+
+## Couche Data MongoDB
+
+- CRUD étudiants, formateurs, utilisateurs et formations.
+- Recherches, filtres et tris.
+- Transactions pour les inscriptions et annulations.
+- Gestion des notes, agrégations et statistiques.
+- Index et tests MongoDB.
+
+Documentation : [Couche Data](docs/data-contracts.md)
+
+### Tests
+
+Les tests Data ont été exécutés avec succès.
+

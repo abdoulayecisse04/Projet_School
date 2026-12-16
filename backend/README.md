@@ -63,3 +63,60 @@ Documentation : [Couche Data](docs/data-contracts.md)
 
 Les tests Data ont été exécutés avec succès.
 
+
+## Routes API (connexion de la couche Data au frontend)
+
+Depuis `backend/`, sur une base de démonstration locale déjà peuplée :
+
+```bash
+npm ci
+export MONGODB_URI='mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true'
+export MONGODB_DB=school_db
+npm start
+```
+
+La route `GET /api/sante` vérifie la connexion. Les autres routes utilisent les repositories de `src/repositories` (voir [contrats Data](docs/data-contracts.md)). Les réponses sont en JSON. Le seed existant supprime sa base cible : ne pas le relancer sur une base contenant des données à conserver.
+
+| Méthode et route (préfixe `/api`) | Accès |
+|---|---|
+| `POST /auth/login` | Public, JSON `{email, password}` |
+| `GET /auth/me`, `POST /auth/logout` | Connecté |
+| `GET /etudiants`, `GET /formateurs`, `GET /utilisateurs` et `GET /.../:id` | Admin |
+| `GET /formations`, `GET /formations/:id` | Connecté (formateur : ses formations) |
+| `POST /etudiants`, `/formateurs`, `/utilisateurs`, `/formations` | Admin |
+| `PATCH` ou `PUT /.../:id`, `DELETE /.../:id` sur ces quatre ressources | Admin |
+| `GET /formations/:id/inscrits` | Admin ou formateur responsable |
+| `POST /formations/:id/inscriptions` | Étudiant connecté |
+| `POST /inscriptions/:id/annuler` | Étudiant propriétaire |
+| `PATCH /inscriptions/:id/note` | Formateur responsable, JSON `{note: 15}` |
+| `GET /mes-inscriptions`, `GET /mes-notes` | Étudiant connecté |
+| `GET /mes-formations` | Formateur connecté |
+| `GET /formations/:id/moyenne` | Admin ou formateur responsable |
+| `GET /etudiants/:id/moyenne`, `GET /dashboard` | Admin |
+
+Les listes acceptent les filtres documentés dans les contrats Data (par exemple `GET /api/formations?categorie=Data&prixMax=500&sort=-prix`). Les identifiants sont des ObjectId sérialisés en chaînes JSON. Les créations de profils et de comptes sont distinctes : créer le profil, puis le compte associé avec son `profilId` et son mot de passe ; supprimer un compte avant un profil non référencé. Les dates, le statut et les références sont validés par les repositories. Les erreurs sont renvoyées avec un champ `erreur` (400, 401, 403, 404, 409 ou 500). Les suppressions et la déconnexion réussies renvoient 204.
+
+### Intégration Vue.js
+
+Configurer le proxy Vite dans le frontend, en conservant la configuration existante : `server: { proxy: { '/api': 'http://localhost:3000' } }`. Utiliser des URL relatives `/api/...` et ne pas activer un CORS permissif. La session est stockée dans une collection technique MongoDB `sessions` ; le cookie HttpOnly est envoyé automatiquement pour les requêtes de même origine. Le login et `/auth/me` renvoient `{user, csrfToken}`. Ajouter `X-CSRF-Token: csrfToken` aux POST/PATCH/PUT/DELETE après authentification. Exemple :
+
+```js
+const response = await fetch('/api/auth/login', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email, password })
+});
+if (!response.ok) throw new Error('Connexion refusée');
+const { user, csrfToken } = await response.json();
+const liste = await fetch('/api/formations').then(r => {
+  if (!r.ok) throw new Error('Chargement impossible');
+  return r.json();
+});
+```
+
+Pour le frontend, adapter les objets métier : `_id` → `id`, `dateCreation` → `createdAt`, `duree` → `dureeHeures`. Les statuts et niveaux de MongoDB sont ceux du modèle Backend (L1–M2, minuscules) ; adapter les formulaires et libellés, ne pas inventer une équivalence avec les anciens niveaux. Les mots de passe hachés ne sont jamais renvoyés. Le dashboard est réservé à l'administrateur ; les espaces personnels utilisent les routes `mes-*`.
+
+### Vérification HTTP
+
+Avec les variables d'environnement ci-dessus et les comptes de démonstration : `node scripts/test-api.js`. Ce test démarre un serveur temporaire sur un port libre, vérifie la santé, le login, les lectures et les refus d'accès des trois rôles, puis se déconnecte. Il ne repeuple pas la base ; seules les sessions et dates de connexion sont affectées. Les mutations métier sont testées par `node scripts/test-data.js` dans une autre base.
+
+Cette API est prévue pour la démonstration locale. En production, HTTPS (cookie Secure), limitation des tentatives de connexion, gestion du déploiement et revue de sécurité restent nécessaires. Le raccordement des écrans Vue et la recette complète restent à faire avec l'équipe.

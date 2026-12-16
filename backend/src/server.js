@@ -1,5 +1,4 @@
-// Point d'entrée du serveur. Pour l'instant : connexion à MongoDB + une route de test.
-// Les routes (auth, étudiants, formateurs, formations, inscriptions, stats) viendront ensuite.
+// Point d’entrée du serveur Express.
 require('dotenv').config();
 const express = require('express');
 const { connect, getDb, close } = require('./config/db');
@@ -18,6 +17,9 @@ app.get('/api/sante', async (req, res) => {
   ]);
   res.json({ statut: 'ok', base: db.databaseName, etudiants, formateurs, formations, inscriptions });
 });
+
+// Routes métier utilisant les repositories Data.
+app.use('/api', require('./routes/api'));
 
 const PORT = process.env.PORT || 3000;
 

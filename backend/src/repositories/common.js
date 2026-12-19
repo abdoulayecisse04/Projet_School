@@ -59,6 +59,12 @@ function sortSpec(sort, allowed, fallback) {
   return Object.keys(result).length ? { ...result, _id: 1 } : fallback;
 }
 async function transaction(work) {
+  try {
+    const hello = await getClient().db('admin').command({ hello: 1 });
+    if (!hello.setName) return work(undefined);
+  } catch (error) {
+    if (error.codeName !== 'Unauthorized') throw error;
+  }
   const session = getClient().startSession();
   try { return await session.withTransaction(() => work(session)); }
   finally { await session.endSession(); }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { GraduationCap, LayoutDashboard, Users, UserCog, BookOpen, ClipboardList, LogOut, Menu, X, ShieldCheck, Briefcase, School } from 'lucide-vue-next';
+import { GraduationCap, LayoutDashboard, Users, UserCog, BookOpen, ClipboardList, LogOut, Menu, X, ShieldCheck, Briefcase, School, KeyRound } from 'lucide-vue-next';
 import { currentUser, logout, toast } from '@/store';
 import type { Role } from '@/types';
 
@@ -16,6 +16,7 @@ const adminNav: NavItem[] = [
   { name: 'Formateurs', to: '/formateurs', icon: UserCog },
   { name: 'Formations', to: '/formations', icon: BookOpen },
   { name: 'Inscriptions', to: '/inscriptions', icon: ClipboardList },
+  { name: 'Comptes', to: '/utilisateurs', icon: KeyRound },
 ];
 const formateurNav: NavItem[] = [
   { name: 'Tableau de bord', to: '/', icon: LayoutDashboard },
@@ -36,8 +37,8 @@ const visibleNav = computed(() => {
 
 const roleLabels: Record<Role, string> = { admin: 'Administrateur', formateur: 'Formateur', etudiant: 'Étudiant' };
 
-function onLogout() {
-  logout();
+async function onLogout() {
+  await logout();
   toast('info', 'Vous avez été déconnecté.');
   router.push('/login');
 }
@@ -103,7 +104,7 @@ function onLogout() {
           {{ visibleNav.find((n) => n.to === route.path)?.name ?? 'Tableau de bord' }}
         </h1>
         <span class="ml-auto hidden sm:inline text-xs font-semibold text-slate-400 bg-slate-100 rounded-full px-3 py-1.5">
-          Démonstration front-end — données locales
+          MongoDB — données en ligne
         </span>
       </header>
       <main class="p-5 lg:p-8 max-w-7xl">

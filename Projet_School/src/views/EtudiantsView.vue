@@ -17,11 +17,11 @@ const sortDir = ref<'asc' | 'desc'>('asc');
 const modalOpen = ref(false);
 const editingId = ref<string | null>(null);
 const formError = ref('');
-const empty = (): Etudiant => ({ id: '', nom: '', prenom: '', email: '', niveau: 'Débutant', statut: 'Actif', createdAt: '' });
+const empty = (): Etudiant => ({ id: '', nom: '', prenom: '', email: '', niveau: 'L1', statut: 'actif', createdAt: '' });
 const form = ref<Etudiant>(empty());
 
-const niveaux = ['Débutant', 'Intermédiaire', 'Avancé'];
-const statuts = ['Actif', 'Suspendu', 'Diplômé'];
+const niveaux = ['L1', 'L2', 'L3', 'M1', 'M2'];
+const statuts = ['actif', 'inactif'];
 
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase();
@@ -57,8 +57,8 @@ function openEdit(e: Etudiant) {
   formError.value = '';
   modalOpen.value = true;
 }
-function save() {
-  const err = sauvegarderEtudiant({ ...form.value }, editingId.value ?? undefined);
+async function save() {
+  const err = await sauvegarderEtudiant({ ...form.value }, editingId.value ?? undefined);
   if (err) {
     formError.value = err;
     return;
@@ -66,10 +66,10 @@ function save() {
   modalOpen.value = false;
   toast('success', editingId.value ? 'Étudiant mis à jour avec succès.' : 'Étudiant ajouté avec succès.');
 }
-function remove(e: Etudiant) {
+async function remove(e: Etudiant) {
   if (confirm(`Supprimer définitivement ${e.prenom} ${e.nom} ? Ses inscriptions seront également supprimées.`)) {
-    supprimerEtudiant(e.id);
-    toast('info', 'Étudiant supprimé.');
+    const err = await supprimerEtudiant(e.id);
+    if (err) toast('error', err); else toast('info', 'Étudiant supprimé.');
   }
 }
 

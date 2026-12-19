@@ -3,11 +3,12 @@ export type Role = 'admin' | 'formateur' | 'etudiant';
 export interface User {
   id: string;
   email: string;
-  password: string;
+  password?: string;
   role: Role;
   nom: string;
   prenom: string;
-  refId: string;
+  refId: string | null;
+  actif?: boolean;
 }
 
 export interface Etudiant {
@@ -15,8 +16,8 @@ export interface Etudiant {
   nom: string;
   prenom: string;
   email: string;
-  niveau: 'Débutant' | 'Intermédiaire' | 'Avancé';
-  statut: 'Actif' | 'Suspendu' | 'Diplômé';
+  niveau: 'L1' | 'L2' | 'L3' | 'M1' | 'M2';
+  statut: 'actif' | 'inactif';
   createdAt: string;
 }
 
@@ -26,7 +27,7 @@ export interface Formateur {
   prenom: string;
   email: string;
   specialite: string;
-  statut: 'Actif' | 'Inactif';
+  statut: 'actif' | 'inactif';
 }
 
 export interface Formation {
@@ -40,7 +41,7 @@ export interface Formation {
   formateurId: string;
   dateDebut: string;
   dateFin: string;
-  statut: 'Ouverte' | 'Complète' | 'Terminée' | 'Annulée';
+  statut: 'ouverte' | 'complète' | 'terminée' | 'archivée';
 }
 
 export interface Inscription {
@@ -48,7 +49,7 @@ export interface Inscription {
   etudiantId: string;
   formationId: string;
   dateInscription: string;
-  statut: 'Confirmée' | 'Annulée';
+  statut: 'validée' | 'annulée' | 'terminée';
   note: number | null;
 }
 

@@ -18,7 +18,7 @@ const modalOpen = ref(false);
 const formError = ref('');
 const form = ref({ etudiantId: '', formationId: '' });
 
-const etudiantsActifs = computed(() => etudiants.value.filter((e) => e.statut === 'Actif'));
+const etudiantsActifs = computed(() => etudiants.value.filter((e) => e.statut === 'actif'));
 
 const rows = computed(() => {
   const q = search.value.trim().toLowerCase();
@@ -48,12 +48,12 @@ function openInscrire() {
   formError.value = '';
   modalOpen.value = true;
 }
-function submitInscription() {
+async function submitInscription() {
   if (!form.value.etudiantId || !form.value.formationId) {
     formError.value = 'Veuillez choisir un étudiant et une formation.';
     return;
   }
-  const err = inscrireEtudiant(form.value.etudiantId, form.value.formationId);
+  const err = await inscrireEtudiant(form.value.etudiantId, form.value.formationId);
   if (err) {
     formError.value = err;
     return;
@@ -61,10 +61,10 @@ function submitInscription() {
   modalOpen.value = false;
   toast('success', 'Inscription enregistrée avec succès.');
 }
-function annuler(id: string) {
+async function annuler(id: string) {
   if (confirm('Annuler cette inscription ?')) {
-    annulerInscription(id);
-    toast('info', 'Inscription annulée.');
+    const err = await annulerInscription(id);
+    if (err) toast('error', err); else toast('info', 'Inscription annulée.');
   }
 }
 </script>
@@ -93,8 +93,8 @@ function annuler(id: string) {
         </select>
         <select v-model="filtreStatut" class="input !w-auto">
           <option value="">Tous les statuts</option>
-          <option>Confirmée</option>
-          <option>Annulée</option>
+          <option value="validée">validée</option>
+          <option value="annulée">annulée</option>
         </select>
         <button class="btn-primary ml-auto" @click="openInscrire"><UserPlus :size="17" /> Nouvelle inscription</button>
       </div>
@@ -110,7 +110,7 @@ function annuler(id: string) {
           </div>
           <span v-if="r.note !== null" class="badge bg-brand-50 text-brand-700 border border-brand-200 hidden sm:inline-flex">Note : {{ r.note }}/20</span>
           <StatusBadge :text="r.statut" />
-          <button v-if="r.statut === 'Confirmée'" class="btn-danger !px-3 !py-1.5 !text-xs" @click="annuler(r.id)">
+          <button v-if="r.statut === 'validée'" class="btn-danger !px-3 !py-1.5 !text-xs" @click="annuler(r.id)">
             <XCircle :size="14" /> Annuler
           </button>
         </div>

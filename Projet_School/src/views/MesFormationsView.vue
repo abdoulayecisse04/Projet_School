@@ -34,9 +34,9 @@ function inscritsDe(formationId: string) {
     });
 }
 
-function onNote(inscriptionId: string, valeur: number | null) {
+async function onNote(inscriptionId: string, valeur: number | null) {
   if (valeur === null || Number.isNaN(valeur)) return;
-  const err = attribuerNote(inscriptionId, valeur);
+  const err = await attribuerNote(inscriptionId, valeur);
   if (err) {
     toast('error', err);
     return;
@@ -106,7 +106,7 @@ function onNote(inscriptionId: string, valeur: number | null) {
               </div>
               <StatusBadge :text="i.statut" />
               <input
-                v-if="i.statut === 'Confirmée'"
+                v-if="i.statut === 'validée'"
                 :value="i.note ?? ''"
                 type="number" min="0" max="20" step="0.5"
                 placeholder="Note /20"

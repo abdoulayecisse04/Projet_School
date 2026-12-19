@@ -115,8 +115,14 @@ router.get('/formations/:id/inscrits', role('admin','formateur'), wrap(async (re
   const list = await r.inscriptions.listByFormation(req.params.id, filters(req, ['statut']));
   res.json(await Promise.all(list.map(async item => ({ ...item, etudiant: await r.etudiants.getById(item.etudiantId) }))));
 }));
-router.post('/formations/:id/inscriptions', role('etudiant'), wrap(async (req, res) => res.status(201).json(await r.inscriptions.inscrireAtomique(profile(req), req.params.id))));
-router.post('/inscriptions/:id/annuler', role('etudiant'), wrap(async (req, res) => res.json(await r.inscriptions.annulerAtomique(req.params.id, profile(req)))));
+router.post('/formations/:id/inscriptions', role('admin','etudiant'), wrap(async (req, res) => {
+  const data = req.user.role === 'admin' ? body(req) : {};
+  const etudiantId = req.user.role === 'admin' ? data.etudiantId : profile(req);
+  if (!etudiantId) fail('Identifiant étudiant obligatoire');
+  res.status(201).json(await r.inscriptions.inscrireAtomique(etudiantId, req.params.id));
+}));
+router.post('/inscriptions/:id/annuler', role('admin','etudiant'), wrap(async (req, res) =>
+  res.json(await r.inscriptions.annulerAtomique(req.params.id, req.user.role === 'admin' ? null : profile(req)))));
 router.patch('/inscriptions/:id/note', role('formateur'), wrap(async (req, res) => res.json(await r.inscriptions.updateNote(req.params.id, body(req).note, profile(req)))));
 router.get('/mes-inscriptions', role('etudiant'), wrap(async (req, res) => {
   const list = await r.inscriptions.listByStudent(profile(req), filters(req, ['statut']));

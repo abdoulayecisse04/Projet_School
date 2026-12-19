@@ -10,9 +10,9 @@ const password = ref('');
 const error = ref('');
 
 const demoAccounts = [
-  { role: 'Administrateur', email: 'admin@ecole.fr', password: 'admin123', icon: ShieldCheck, tone: 'text-brand-600 bg-brand-50' },
-  { role: 'Formateur', email: 'formateur@ecole.fr', password: 'form123', icon: Briefcase, tone: 'text-teal-600 bg-teal-50' },
-  { role: 'Étudiant', email: 'etudiant@ecole.fr', password: 'etud123', icon: School, tone: 'text-amber-600 bg-amber-50' },
+  { role: 'Administrateur', email: 'admin@edutrack.local', password: 'Admin123!', icon: ShieldCheck, tone: 'text-brand-600 bg-brand-50' },
+  { role: 'Formateur', email: 'formateur@edutrack.local', password: 'Form123!', icon: Briefcase, tone: 'text-teal-600 bg-teal-50' },
+  { role: 'Étudiant', email: 'etudiant@edutrack.local', password: 'Etud123!', icon: School, tone: 'text-amber-600 bg-amber-50' },
 ];
 
 function fill(e: string, p: string) {
@@ -21,13 +21,19 @@ function fill(e: string, p: string) {
   error.value = '';
 }
 
-function submit() {
+async function submit() {
   error.value = '';
   if (!email.value || !password.value) {
     error.value = 'Veuillez renseigner votre e-mail et votre mot de passe.';
     return;
   }
-  const user = login(email.value, password.value);
+  let user;
+  try {
+    user = await login(email.value, password.value);
+  } catch (err: any) {
+    error.value = err.message || 'Identifiants incorrects.';
+    return;
+  }
   if (!user) {
     error.value = 'Identifiants incorrects. Essayez un compte de démonstration.';
     return;

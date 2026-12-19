@@ -14,7 +14,7 @@ const sortDir = ref<'asc' | 'desc'>('asc');
 const modalOpen = ref(false);
 const editingId = ref<string | null>(null);
 const formError = ref('');
-const empty = (): Formateur => ({ id: '', nom: '', prenom: '', email: '', specialite: '', statut: 'Actif' });
+const empty = (): Formateur => ({ id: '', nom: '', prenom: '', email: '', specialite: '', statut: 'actif' });
 const form = ref<Formateur>(empty());
 
 const specialites = ['Développement Web', 'Data & IA', 'Cybersécurité', 'Cloud & DevOps', 'Marketing Digital', 'Design UX/UI', 'Gestion de projet', 'Réseaux & Systèmes'];
@@ -55,8 +55,8 @@ function openEdit(f: Formateur) {
   formError.value = '';
   modalOpen.value = true;
 }
-function save() {
-  const err = sauvegarderFormateur({ ...form.value }, editingId.value ?? undefined);
+async function save() {
+  const err = await sauvegarderFormateur({ ...form.value }, editingId.value ?? undefined);
   if (err) {
     formError.value = err;
     return;
@@ -64,8 +64,8 @@ function save() {
   modalOpen.value = false;
   toast('success', editingId.value ? 'Formateur mis à jour avec succès.' : 'Formateur ajouté avec succès.');
 }
-function remove(f: Formateur) {
-  const err = supprimerFormateur(f.id);
+async function remove(f: Formateur) {
+  const err = await supprimerFormateur(f.id);
   if (err) {
     toast('error', err);
     return;
@@ -133,8 +133,8 @@ function remove(f: Formateur) {
           <div>
             <label class="label">Statut</label>
             <select v-model="form.statut" class="input">
-              <option>Actif</option>
-              <option>Inactif</option>
+              <option value="actif">actif</option>
+              <option value="inactif">inactif</option>
             </select>
           </div>
         </div>

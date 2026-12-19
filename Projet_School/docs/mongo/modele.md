@@ -1,204 +1,108 @@
+# Modèle de données MongoDB
 
-# Modèle de données MongoDB — Projet School
+## Bases
 
-## 1. Présentation
+- Base principale : `edutrack`
+- Base de test temporaire : `school_test_*`
+- Base de performance temporaire : `school_perf_*`
 
-La base de données school_db est une base NoSQL orientée
-documents utilisant MongoDB 8.0.
+## Justification du modèle
 
-Elle assure le stockage et la gestion des données de la
-plateforme de gestion des formations.
+MongoDB utilise des documents pour représenter les entités métier et des ObjectId de référence pour les relations entre collections. Cette approche évite la duplication des données personnelles tout en préservant l'historique des inscriptions.
 
-MongoDB est exécuté localement dans un conteneur Docker
-avec un replica set à un seul membre nommé rs0, afin
-de permettre les transactions multidocuments.
+Les informations du formateur sont aussi copiées dans `formations.formateur` pour certains documents afin d'accélérer les lectures, mais `formateurId` reste la référence officielle. Les mises à jour synchronisent ce champ avec les profils.
 
-## 2. Architecture technique
+## Collections
 
-- Base de données : MongoDB 8.0
-- Nom de la base : school_db
-- Conteneur : data-alumni-mongo
-- Volume : data-alumni-mongo-data
-- Replica set : rs0
-- Port local : 27017
-- Frontend : Vue.js, TypeScript, Vite et Tailwind CSS
-- Backend prévu : Node.js et Express
-- Pilote prévu : MongoDB Node.js Driver
-
-## 3. Les collections
-
-### 3.1. utilisateurs
-
-Cette collection gère les comptes et les rôles.
+### utilisateurs
 
 | Champ | Type | Description |
 |---|---|---|
-| _id | ObjectId | Identifiant unique |
-| email | String | Email de connexion |
-| passwordHash | String | Mot de passe haché |
-| role | String | admin, formateur ou etudiant |
-| profilId | ObjectId ou Null | Référence vers un profil |
-| statut | String | État du compte |
+| _id | ObjectId | Identifiant |
+| email | String | Email normalisé |
+| motDePasse | String | Hash bcrypt |
+| role | String | `admin`, `formateur`, `etudiant` |
+| profilId | ObjectId/null | Référence du profil |
+| actif | Boolean | Compte actif |
+| derniereConnexion | Date/null | Dernière connexion |
 
-### 3.2. etudiants
-
-Cette collection stocke les profils des étudiants.
+### etudiants
 
 | Champ | Type | Description |
 |---|---|---|
-| _id | ObjectId | Identifiant unique |
+| _id | ObjectId | Identifiant |
 | nom | String | Nom |
 | prenom | String | Prénom |
-| email | String | Adresse email |
-| niveau | String | Niveau de formation |
-| statut | String | État de l'étudiant |
+| email | String | Email unique |
+| niveau | String | L1, L2, L3, M1 ou M2 |
+| statut | String | actif ou inactif |
 | dateCreation | Date | Date de création |
 
-Niveaux autorisés :
-
-- Débutant
-- Intermédiaire
-- Avancé
-
-Statuts autorisés :
-
-- Actif
-- Suspendu
-- Diplômé
-
-### 3.3. formateurs
-
-Cette collection stocke les profils des formateurs.
+### formateurs
 
 | Champ | Type | Description |
 |---|---|---|
-| _id | ObjectId | Identifiant unique |
+| _id | ObjectId | Identifiant |
 | nom | String | Nom |
 | prenom | String | Prénom |
-| email | String | Adresse email |
-| specialite | String | Domaine de spécialisation |
-| statut | String | Actif ou Inactif |
+| email | String | Email unique |
+| specialite | String | Spécialité |
+| statut | String | actif ou inactif |
 
-### 3.4. formations
-
-Cette collection contient le catalogue des formations.
+### formations
 
 | Champ | Type | Description |
 |---|---|---|
-| _id | ObjectId | Identifiant unique |
-| titre | String | Titre de la formation |
+| _id | ObjectId | Identifiant |
+| titre | String | Titre |
 | description | String | Description |
 | categorie | String | Catégorie |
-| prix | Number | Prix en euros |
+| prix | Number | Prix |
 | duree | Number | Durée en heures |
-| capaciteMax | Number | Capacité maximale |
-| formateurId | ObjectId | Référence vers un formateur |
+| capaciteMax | Number | Capacité |
+| formateurId | ObjectId | Formateur responsable |
+| formateur | Document | Nom/prénom copiés |
 | dateDebut | Date | Date de début |
 | dateFin | Date | Date de fin |
-| statut | String | État de la formation |
-| nbInscritsActifs | Number | Nombre d'inscriptions confirmées |
+| statut | String | ouverte, complète, terminée ou archivée |
+| nbInscrits | Number | Compteur actif |
 
-Statuts autorisés :
-
-- Ouverte
-- Complète
-- Terminée
-- Annulée
-
-### 3.5. inscriptions
-
-Cette collection représente les inscriptions des
-étudiants aux formations.
+### inscriptions
 
 | Champ | Type | Description |
 |---|---|---|
-| _id | ObjectId | Identifiant unique |
-| etudiantId | ObjectId | Référence vers un étudiant |
-| formationId | ObjectId | Référence vers une formation |
-| dateInscription | Date | Date de l'inscription |
-| statut | String | Confirmée ou Annulée |
-| note | Number ou Null | Note comprise entre 0 et 20 |
+| _id | ObjectId | Identifiant |
+| etudiantId | ObjectId | Référence étudiant |
+| formationId | ObjectId | Référence formation |
+| dateInscription | Date | Date d'inscription |
+| statut | String | validée, annulée ou terminée |
+| note | Number/null | Note de 0 à 20 |
 
-## 4. Relations et cardinalités
+### sessions
 
-- Un formateur peut assurer plusieurs formations (1:N).
-- Un étudiant peut avoir plusieurs inscriptions (1:N).
-- Une formation peut avoir plusieurs inscriptions (1:N).
-- Les étudiants et les formations possèdent une
-  relation plusieurs-à-plusieurs (N:N).
-- Un utilisateur étudiant ou formateur possède
-  une référence vers son profil.
-- Un administrateur peut avoir un profilId null.
+| Champ | Type | Description |
+|---|---|---|
+| _id | String | Hash SHA-256 du secret |
+| userId | ObjectId | Utilisateur |
+| csrfToken | String | Jeton CSRF |
+| expiresAt | Date | Date d'expiration |
 
-Les relations utilisent des références de type ObjectId.
+## Relations
 
-## 5. Contraintes d'intégrité
+- Formateur 1 - N Formations
+- Étudiant 1 - N Inscriptions
+- Formation 1 - N Inscriptions
+- Utilisateur 1 - 0/1 profil
 
-- Les emails doivent être normalisés.
-- Les emails doivent être uniques dans leur collection.
-- Les mots de passe doivent être hachés.
-- Le prix d'une formation doit être positif ou nul.
-- La durée et la capacité doivent être positives.
-- La date de fin doit être postérieure à la date de début.
-- Une note doit être comprise entre 0 et 20 ou être null.
-- Une inscription doit référencer des documents existants.
-- Le couple etudiantId et formationId doit être unique.
-- Le nombre d'inscrits actifs ne doit pas dépasser
-  la capacité maximale.
+## Index
 
-## 6. Règles de suppression proposées
-
-- Refuser la suppression d'un étudiant référencé.
-- Refuser la suppression d'un formateur référencé.
-- Refuser la suppression d'une formation ayant
-  des inscriptions.
-- Privilégier la désactivation ou l'annulation
-  lorsque la conservation de l'historique est nécessaire.
-
-## 7. Transactions
-
-Le replica set rs0 permet d'utiliser les transactions
-multidocuments.
-
-La création et l'annulation d'une inscription doivent
-être réalisées dans une transaction qui met également
-à jour le compteur nbInscritsActifs.
-
-En cas d'erreur, les modifications sont annulées afin
-de conserver la cohérence des données.
-
-## 8. Volume de données prévu
-
-- 100 étudiants
-- 20 formateurs
-- 30 formations
-- 200 inscriptions
-- Comptes de démonstration pour les trois rôles
-
-## 9. Compatibilité avec le frontend
-
-Le backend devra adapter les données MongoDB au format
-attendu par le frontend Vue.js.
-
-| MongoDB | Frontend |
-|---|---|
-| _id | id |
-| profilId | refId |
-| dateCreation | createdAt |
-| duree | dureeHeures |
-| ObjectId | String |
-| Date BSON | Date sous forme de chaîne |
-
-Le champ passwordHash ne doit jamais être transmis
-au frontend.
-
-Les identités et les informations de profil sont
-récupérées par le backend après authentification.
-
-## 10. Points à valider avec l'équipe
-
-- Statuts autorisés des comptes utilisateurs.
-- Organisation définitive des fichiers backend.
-- Contrats entre les repositories et le backend.
-- Règles métier de suppression et d'annulation.
-
+| Collection | Index | Fonction |
+|---|---|---|
+| utilisateurs | email unique | Empêcher les comptes dupliqués |
+| etudiants | email unique | RG-01 |
+| formateurs | email unique | RG-02 |
+| formations | categorie | Recherche par catégorie |
+| formations | categorie + prix | Filtre composé |
+| formations | texte titre/description | Recherche |
+| inscriptions | formationId | Lectures par formation |
+| inscriptions | etudiantId + formationId unique | RG-03 |

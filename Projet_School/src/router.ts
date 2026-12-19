@@ -10,6 +10,7 @@ import FormationsView from '@/views/FormationsView.vue';
 import InscriptionsView from '@/views/InscriptionsView.vue';
 import MesFormationsView from '@/views/MesFormationsView.vue';
 import MesCoursView from '@/views/MesCoursView.vue';
+import UtilisateursView from '@/views/UtilisateursView.vue';
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -20,6 +21,7 @@ export const router = createRouter({
     { path: '/formateurs', name: 'formateurs', component: FormateursView, meta: { roles: ['admin'] } },
     { path: '/formations', name: 'formations', component: FormationsView, meta: { roles: ['admin'] } },
     { path: '/inscriptions', name: 'inscriptions', component: InscriptionsView, meta: { roles: ['admin'] } },
+    { path: '/utilisateurs', name: 'utilisateurs', component: UtilisateursView, meta: { roles: ['admin'] } },
     { path: '/mes-formations', name: 'mes-formations', component: MesFormationsView, meta: { roles: ['formateur'] } },
     { path: '/mes-cours', name: 'mes-cours', component: MesCoursView, meta: { roles: ['etudiant'] } },
     { path: '/:pathMatch(.*)*', redirect: '/' },

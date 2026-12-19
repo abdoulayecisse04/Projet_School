@@ -34,24 +34,24 @@ const mesInscriptions = computed(() =>
 );
 
 const estInscrit = (fid: string) =>
-  mesInscriptions.value.some((i) => i.formationId === fid && i.statut === 'Confirmée');
+  mesInscriptions.value.some((i) => i.formationId === fid && i.statut === 'validée');
 
-function sinscrire(fid: string) {
+async function sinscrire(fid: string) {
   if (!selectedStudentId.value) {
     toast('error', 'Aucun étudiant disponible pour cette inscription.');
     return;
   }
-  const err = inscrireEtudiant(selectedStudentId.value, fid);
+  const err = await inscrireEtudiant(selectedStudentId.value, fid);
   if (err) {
     toast('error', err);
     return;
   }
   toast('success', 'Votre inscription a bien été enregistrée.');
 }
-function annuler(id: string) {
+async function annuler(id: string) {
   if (confirm('Annuler cette inscription ?')) {
-    annulerInscription(id);
-    toast('info', 'Inscription annulée.');
+    const err = await annulerInscription(id);
+    if (err) toast('error', err); else toast('info', 'Inscription annulée.');
   }
 }
 </script>
@@ -95,7 +95,7 @@ function annuler(id: string) {
           </div>
           <span v-if="i.note !== null" class="badge bg-amber-50 text-amber-700 border border-amber-200"><Star :size="11" /> {{ i.note }}/20</span>
           <StatusBadge :text="i.statut" />
-          <button v-if="i.statut === 'Confirmée'" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" @click="annuler(i.id)">
+          <button v-if="i.statut === 'validée'" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" @click="annuler(i.id)">
             <XCircle :size="17" />
           </button>
         </div>
@@ -138,7 +138,7 @@ function annuler(id: string) {
           <div class="mt-4 flex items-center justify-between gap-2">
             <span class="font-display font-bold text-lg text-slate-900">{{ f.prix }} €</span>
             <button v-if="estInscrit(f.id)" class="btn-ghost !cursor-default" disabled>Inscrit</button>
-            <button v-else class="btn-primary" :disabled="!selectedStudentId || f.statut !== 'Ouverte' || nbInscrits(f.id) >= f.capaciteMax" @click="sinscrire(f.id)">
+            <button v-else class="btn-primary" :disabled="!selectedStudentId || f.statut !== 'ouverte' || nbInscrits(f.id) >= f.capaciteMax" @click="sinscrire(f.id)">
               S'inscrire
             </button>
           </div>

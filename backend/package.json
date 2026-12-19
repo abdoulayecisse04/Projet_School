@@ -8,7 +8,10 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "seed": "node scripts/seed.js",
-    "seed:gonfle": "node scripts/seed.js --gonfle"
+    "seed:gonfle": "node scripts/seed.js --gonfle",
+    "test:data": "node scripts/test-data.js",
+    "test:api": "node scripts/test-api.js",
+    "test:perf": "node scripts/explain.js"
   },
   "engines": {
     "node": ">=20"

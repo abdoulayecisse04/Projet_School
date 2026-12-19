@@ -23,12 +23,12 @@ const formError = ref('');
 const empty = (): Formation => ({
   id: '', titre: '', description: '', categorie: 'Développement', prix: 500, dureeHeures: 12,
   capaciteMax: 20, formateurId: '', dateDebut: new Date().toISOString().slice(0, 10),
-  dateFin: new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10), statut: 'Ouverte',
+  dateFin: new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10), statut: 'ouverte',
 });
 const form = ref<Formation>(empty());
 
 const categories = [...new Set(formations.value.map((f) => f.categorie))].sort();
-const statuts = ['Ouverte', 'Complète', 'Terminée', 'Annulée'];
+const statuts = ['ouverte', 'complète', 'terminée', 'archivée'];
 
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase();
@@ -77,8 +77,8 @@ function openEdit(f: Formation) {
   formError.value = '';
   modalOpen.value = true;
 }
-function save() {
-  const err = sauvegarderFormation({ ...form.value }, editingId.value ?? undefined);
+async function save() {
+  const err = await sauvegarderFormation({ ...form.value }, editingId.value ?? undefined);
   if (err) {
     formError.value = err;
     return;
@@ -86,8 +86,8 @@ function save() {
   modalOpen.value = false;
   toast('success', editingId.value ? 'Formation mise à jour avec succès.' : 'Formation créée avec succès.');
 }
-function remove(f: Formation) {
-  const err = supprimerFormation(f.id);
+async function remove(f: Formation) {
+  const err = await supprimerFormation(f.id);
   if (err) {
     toast('error', err);
     return;

@@ -33,7 +33,7 @@ const etuMoyenne = computed(() => (user.role === 'etudiant' ? moyenneEtudiant(us
 const etuInscriptions = computed(() =>
   user.role === 'etudiant'
     ? inscriptionsEtudiant(user.refId)
-        .filter((i) => i.statut === 'Confirmée')
+        .filter((i) => i.statut === 'validée')
         .map((i) => ({ ...i, formation: formationById(i.formationId)! }))
         .slice(0, 5)
     : []
